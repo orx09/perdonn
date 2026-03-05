@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vale, perdóname 💔</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff6b9d;
+    --deep: #c2185b;
+    --soft: #fce4ec;
+    --dark: #1a0a0f;
+    --gold: #ffd700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 20px; height: 20px;
+    background: var(--pink);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+    box-shadow: 0 0 20px var(--pink), 0 0 40px var(--pink);
+  }
+
+  /* STARS BACKGROUND */
+  #stars-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  /* FLOATING PARTICLES */
+  .hearts-bg {
+    position: fixed;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .heart-float {
+    position: absolute;
+    bottom: -50px;
+    font-size: 1.2rem;
+    opacity: 0;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* MAIN CONTAINER */
+  .container {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 80px;
+  }
+
+  /* HERO SECTION */
+  .hero {
+    text-align: center;
+    margin-bottom: 60px;
+    opacity: 0;
+    animation: fadeInDown 1.2s ease 0.5s forwards;
+  }
+
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .big-emoji {
+    font-size: 5rem;
+    display: block;
+    margin-bottom: 20px;
+    animation: heartbeat 1.5s ease-in-out infinite;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.2); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.15); }
+    70% { transform: scale(1); }
+  }
+
+  .title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(3rem, 8vw, 6rem);
+    color: var(--pink);
+    text-shadow:
+      0 0 30px rgba(255,107,157,0.8),
+      0 0 60px rgba(255,107,157,0.5),
+      0 0 100px rgba(255,107,157,0.3);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* CARD DE PERDÓN */
+  .card {
+    background: linear-gradient(135deg, rgba(255,107,157,0.08) 0%, rgba(194,24,91,0.05) 100%);
+    border: 1px solid rgba(255,107,157,0.25);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 620px;
+    width: 100%;
+    margin-bottom: 40px;
+    backdrop-filter: blur(12px);
+    box-shadow:
+      0 0 40px rgba(255,107,157,0.1),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+    opacity: 0;
+    animation: fadeInUp 1s ease 1s forwards;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(255,107,157,0.05) 60deg, transparent 120deg);
+    animation: rotateBg 8s linear infinite;
+  }
+
+  @keyframes rotateBg {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .message-text {
+    font-size: 1.15rem;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.9;
+    font-weight: 300;
+    text-align: center;
+  }
+
+  .message-text .highlight {
+    color: var(--pink);
+    font-weight: 800;
+    font-size: 1.25rem;
+  }
+
+  .message-text .emoji-inline {
+    font-size: 1.3rem;
+  }
+
+  /* RAZONES */
+  .reasons-section {
+    max-width: 620px;
+    width: 100%;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeInUp 1s ease 1.4s forwards;
+  }
+
+  .reasons-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.2rem;
+    color: var(--pink);
+    text-align: center;
+    margin-bottom: 20px;
+    text-shadow: 0 0 20px rgba(255,107,157,0.5);
+  }
+
+  .reason-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(255,107,157,0.06);
+    border: 1px solid rgba(255,107,157,0.15);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .reason-item:hover {
+    background: rgba(255,107,157,0.14);
+    border-color: rgba(255,107,157,0.4);
+    transform: translateX(6px);
+    box-shadow: 0 0 20px rgba(255,107,157,0.15);
+  }
+
+  .reason-icon { font-size: 1.6rem; flex-shrink: 0; }
+
+  .reason-text {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* BOTONES */
+  .buttons-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    opacity: 0;
+    animation: fadeInUp 1s ease 1.8s forwards;
+  }
+
+  .btn-forgive {
+    position: relative;
+    padding: 20px 60px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.8rem;
+    color: white;
+    background: linear-gradient(135deg, var(--pink), var(--deep));
+    border: none;
+    border-radius: 50px;
+    cursor: none;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow:
+      0 0 30px rgba(255,107,157,0.5),
+      0 0 60px rgba(255,107,157,0.3);
+  }
+
+  .btn-forgive::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -60%;
+    width: 40%; height: 200%;
+    background: rgba(255,255,255,0.25);
+    transform: skewX(-20deg);
+    animation: shine 3s ease-in-out infinite;
+  }
+
+  @keyframes shine {
+    0%, 100% { left: -60%; }
+    50% { left: 120%; }
+  }
+
+  .btn-forgive:hover {
+    transform: scale(1.06) translateY(-3px);
+    box-shadow:
+      0 0 50px rgba(255,107,157,0.7),
+      0 0 100px rgba(255,107,157,0.4);
+  }
+
+  .btn-forgive:active { transform: scale(0.97); }
+
+  .btn-nope {
+    padding: 12px 36px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.3);
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 50px;
+    cursor: none;
+    transition: all 0.3s;
+  }
+
+  .btn-nope:hover {
+    color: rgba(255,255,255,0.5);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  /* OVERLAY DE CELEBRACIÓN */
+  .celebration-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(26,10,15,0.92);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+
+  .celebration-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .celebrate-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(3rem, 10vw, 7rem);
+    color: var(--pink);
+    text-shadow:
+      0 0 40px rgba(255,107,157,0.9),
+      0 0 80px rgba(255,107,157,0.6);
+    text-align: center;
+    animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    line-height: 1.2;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0) rotate(-10deg); opacity: 0; }
+    to { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .celebrate-sub {
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.7);
+    margin-top: 16px;
+    text-align: center;
+    animation: fadeInUp 0.8s ease 0.4s both;
+  }
+
+  .celebrate-emojis {
+    font-size: 3rem;
+    margin-top: 20px;
+    animation: bounce 0.6s ease 0.6s both;
+    letter-spacing: 8px;
+  }
+
+  @keyframes bounce {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .btn-close-cel {
+    margin-top: 30px;
+    padding: 14px 40px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    color: white;
+    background: rgba(255,107,157,0.2);
+    border: 1px solid var(--pink);
+    border-radius: 50px;
+    cursor: none;
+    animation: fadeInUp 0.8s ease 0.8s both;
+    transition: background 0.3s;
+  }
+
+  .btn-close-cel:hover { background: rgba(255,107,157,0.4); }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 1001;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* GLITCH TITLE EFFECT ON HOVER */
+  .title:hover {
+    animation: glitch 0.4s ease;
+  }
+
+  @keyframes glitch {
+    0%, 100% { text-shadow: 0 0 30px rgba(255,107,157,0.8), 0 0 60px rgba(255,107,157,0.5); }
+    20% { text-shadow: -3px 0 #ff0080, 3px 0 #00ffff, 0 0 30px rgba(255,107,157,0.8); }
+    40% { text-shadow: 3px 0 #ff0080, -3px 0 #00ffff, 0 0 30px rgba(255,107,157,0.8); }
+    60% { text-shadow: -3px 0 #ff0080, 3px 0 #00ffff, 0 0 30px rgba(255,107,157,0.8); }
+  }
+
+  /* NOPE BUTTON RUNNER */
+  .btn-nope { position: relative; }
+
+  /* DIVIDER */
+  .divider {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--pink), transparent);
+    margin: 30px auto;
+  }
+
+  /* FOOTER NOTE */
+  .footer-note {
+    margin-top: 50px;
+    text-align: center;
+    color: rgba(255,255,255,0.2);
+    font-size: 0.8rem;
+    opacity: 0;
+    animation: fadeInUp 1s ease 2.2s forwards;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<canvas id="stars-canvas"></canvas>
+
+<!-- Floating Hearts -->
+<div class="hearts-bg" id="heartsContainer"></div>
+
+<!-- Celebration Overlay -->
+<div class="celebration-overlay" id="celebrationOverlay">
+  <div class="celebrate-emojis">🎊🥳🎊</div>
+  <div class="celebrate-text">Sabia que dirias que siii JAJAJA <br> </div>
+  <div class="celebrate-sub"></div>
+  <button class="btn-close-cel" onclick="closeCelebration()">Graxx JAJAAJ</button>
+</div>
+
+<div class="container">
+
+  <div class="hero">
+    <span class="big-emoji">🥺</span>
+    <h1 class="title">Valeeee, perdónamee</h1>
+    <p class="subtitle">Ya no me guardes rencorr🥺 JAJAJ</p>
+  </div>
+
+  <!-- CARD PRINCIPAL -->
+  <div class="card">
+    <div class="card-content">
+      <p class="message-text">
+        <span class="highlight">Valeeee</span> <span class="emoji-inline"></span><br><br>
+
+        Ya perdónameeeeeeee no me guardes
+         rencor JAJAJA 
+Puke chillo <br><br>
+
+        <span class="highlight"></span> <span class="emoji-inline">😔</span><br><br>
+
+        Netaa que no me acuerdo que te deje plantada perooo ya perdónameee<br><br>
+
+        Cuando sea millonario te compró tu h2r y una sr1000 y la que quieras JAJAJ 
+Pero cuando sea millonario 🙂‍↕️
+        <span class="emoji-inline">🥺</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  
+
+  <!-- BOTONES -->
+  <div class="buttons-section">
+    <button class="btn-forgive" id="btnForgive" onclick="forgive()">
+      Sí te perdonoooo
+    </button>
+    <button class="btn-nope" id="btnNope" onmouseover="runAway(this)">
+      No te perdono
+    </button>
+    <p style="color:rgba(255,255,255,0.2); font-size:0.75rem; margin-top:4px;">
+      
+    </p>
+  </div>
+
+  <div class="footer-note">
+    
+  </div>
+</div>
+
+<script>
+  // CUSTOM CURSOR
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.addEventListener('mousedown', () => {
+    cursor.style.width = '12px';
+    cursor.style.height = '12px';
+  });
+  document.addEventListener('mouseup', () => {
+    cursor.style.width = '20px';
+    cursor.style.height = '20px';
+  });
+
+  // STARS CANVAS
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const stars = Array.from({length: 180}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5 + 0.3,
+    alpha: Math.random(),
+    speed: Math.random() * 0.008 + 0.002,
+    dir: Math.random() > 0.5 ? 1 : -1
+  }));
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.alpha += s.speed * s.dir;
+      if (s.alpha >= 1 || s.alpha <= 0) s.dir *= -1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 200, 220, ${s.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+
+  // FLOATING HEARTS
+  const heartsContainer = document.getElementById('heartsContainer');
+  const heartEmojis = ['✨', '⭐', '🌟', '💫', '🌙', '☄️', '🔥', '🎇'];
+
+  function spawnHeart() {
+    const h = document.createElement('div');
+    h.className = 'heart-float';
+    h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.fontSize = (Math.random() * 1.2 + 0.6) + 'rem';
+    h.style.animationDuration = (Math.random() * 8 + 6) + 's';
+    h.style.animationDelay = (Math.random() * 2) + 's';
+    heartsContainer.appendChild(h);
+    setTimeout(() => h.remove(), 14000);
+  }
+
+  setInterval(spawnHeart, 700);
+  for (let i = 0; i < 10; i++) setTimeout(spawnHeart, i * 300);
+
+  // NOPE BUTTON RUNS AWAY
+  function runAway(btn) {
+    const x = (Math.random() - 0.5) * 300;
+    const y = (Math.random() - 0.5) * 200;
+    btn.style.transform = `translate(${x}px, ${y}px)`;
+    btn.style.transition = 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
+  }
+
+  // FORGIVE
+  function forgive() {
+    launchConfetti();
+    document.getElementById('celebrationOverlay').classList.add('show');
+  }
+
+  function closeCelebration() {
+    document.getElementById('celebrationOverlay').classList.remove('show');
+  }
+
+  function launchConfetti() {
+    const colors = ['#ff6b9d', '#ffd700', '#ff85c1', '#ff1493', '#fff', '#c2185b', '#ffb3d1'];
+    for (let i = 0; i < 120; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.top = '-20px';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.width = (Math.random() * 10 + 5) + 'px';
+        c.style.height = (Math.random() * 10 + 5) + 'px';
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        c.style.animationDuration = (Math.random() * 2.5 + 1.5) + 's';
+        c.style.animationDelay = Math.random() * 0.5 + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4000);
+      }, i * 25);
+    }
+  }
+</script>
+</body>
+</html>
